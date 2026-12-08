@@ -1,0 +1,14 @@
+scenario,hanh_vi,thoi_luong_s,dieu_kien,su_kien_ky_vong
+DMS-01,ngáp 2 lần,12,ban ngày,yawn=2
+DMS-02,"nhìn điện thoại 5 s, xe đứng yên",12,đêm IR,phone=1
+DMS-03,"nhắm mắt kéo dài ~1,5 s × 2, đeo kính",12,ban ngày,eyes_closed=2
+DMS-04,"gật gù: nhắm mắt ~1,3 s, rồi ngáp",12,đêm IR,eyes_closed=1;yawn=1
+DMS-05,"nói chuyện, liếc gương",12,ban ngày,-
+DMS-06,ngẩng đầu nhìn trần (camera táp-lô),12,nắng xiên,-
+DMS-07,"đeo khẩu trang, nhắm mắt ~1,2 s",12,ban ngày,eyes_closed=1
+DMS-08,"nhìn điện thoại 2 lần, xe đứng yên trong bãi",12,trong hầm,phone=2
+OMS-01,trẻ ngồi ghế sau,30,nắng gắt,-
+OMS-02,"ghế trẻ em quay ngược ở S4, không có trẻ",30,đêm IR,-
+OMS-03,người lớn bế trẻ ở ghế sau,30,ban ngày,-
+OMS-04,vật bỏ quên trên ghế / sàn,30,ban ngày,-
+OMS-05,trẻ bị bỏ lại (chỉ synthetic),30,nắng gắt,-
