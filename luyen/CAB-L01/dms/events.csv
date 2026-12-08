@@ -1,0 +1,7 @@
+row,clip,event,start,end
+2,cab_9001,yawn,156,213
+3,cab_9001,yawn,236,293
+4,cab_9002,eyes_closed,250,295
+5,cab_9003,phone,239,100
+6,cab_9004,eyes_closed,48,53
+7,cab_9004,eyes_closed,120,159
