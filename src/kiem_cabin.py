@@ -1,8 +1,8 @@
 """kiem_cabin.py — script QC lô cabin, Day 23 · GĐ2 (bản học viên).
 
-Chạy:   python kiem_cabin.py lo/CAB-B01 --out report.csv
-Chấm thử trên lô luyện:  python kiem_cabin.py luyen/CAB-L01 --out r.csv
-                         python cham_report.py r.csv luyen/dap_an_CAB-L01.csv
+Chạy:   python src/kiem_cabin.py lo/CAB-B01 --out report.csv
+Chấm thử trên lô luyện:  python src/kiem_cabin.py luyen/CAB-L01 --out r.csv
+                         python src/cham_report.py r.csv luyen/dap_an_CAB-L01.csv
 
 Mỗi dòng report là MỘT CÂU HỎI cho người kiểm, chưa phải kết luận (Day 21).
 Cột report: phan, doi_tuong, vi_tri, quy_tac, muc, bai, chi_tiet
@@ -122,10 +122,11 @@ def oms_bai1_co_ban(L):
                 flag("oms", img, f"ann={a['id']}", "thieu_thuoc_tinh", "cao", "Bài 1", "THIEU " + ",".join(thieu))
             if at.get("age") == "child" and at.get("seat") == "S1":
                 flag("oms", img, f"ann={a['id']}", "tre_ghe_lai", "cao", "Bài 1", "TRE O GHE LAI")
-            ghe[at.get("seat")].append(a)
+            if at.get("seat"):
+                ghe[at["seat"]].append(a)
         for s, ps in ghe.items():
-            tuoi = sorted(p["attributes"].get("age") for p in ps)
-            if len(ps) > 1 and tuoi != ["adult", "child"]:
+            tuoi = [p.get("attributes", {}).get("age") or "chua_gan" for p in ps]
+            if len(ps) > 1 and not (len(ps) == 2 and {"adult", "child"} == set(tuoi)):
                 flag("oms", img, "ann=" + ";".join(str(p["id"]) for p in ps), "trung_ghe", "cao", "Bài 1", f"ghế {s}: {tuoi}")
 
 # =====================================================================
@@ -157,6 +158,8 @@ def todo3_dms_su_kien_vs_frame(L):
     b) đoạn eye=closed liên tục >= 16 frame, mouth=yawn >= 30, gaze=phone >= 30 mà không có
        sự kiện cùng loại phủ ít nhất một nửa -> thiếu sự kiện.
     Hàm runs() trong cabin_chuan trả về các đoạn liên tiếp.
+    Sau giờ thực hành, bổ sung nhãn frame ngoài GIA_TRI và hai sự kiện cùng loại chồng nhau.
+    Dùng các mã quy tắc trong bảng mã QC để report được chấm đúng loại lỗi.
     """
     pass
 

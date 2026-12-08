@@ -1,43 +1,43 @@
-ma,phan,loai,bai,doi_tuong,vi_tri,la_loi,mo_ta,hanh_dong
-CAB-L01-001,dms,ngap_lech,DMS (Day 21),cab_9001,56-213,1,"sự kiện yawn đặt lệch 100 frame: đoạn ghi không có frame yawn, đoạn ngáp thật thiếu sự kiện",dời sự kiện về 56-113
-CAB-L01-002,dms,nhay_diem,Bài 3,cab_9001,150-150,1,skeleton mattrai nhảy >10% bề rộng mặt trong 1 frame,đặt lại điểm frame đó
-CAB-L01-003,dms,nham_khong_su_kien,DMS (Day 21),cab_9002,80-123,1,"eye=closed liên tục 44 frame (>0,5 s) nhưng thiếu sự kiện eyes_closed",thêm sự kiện eyes_closed
-CAB-L01-004,dms,dao_trai_phai,Bài 3,cab_9002,160-190,1,mattrai/matphai và lông mày bị đảo (trái/phải phải tính theo ảnh),đổi lại Point ID theo ảnh
-CAB-L01-005,dms,ear_thap_do_kinh,DMS × Bài 3,cab_9002,0-359,0,"đeo kính: EAR khi mở ~0,21 — ngưỡng chung 0,2 cờ nhầm",giữ nguyên (hợp lệ)
-CAB-L01-006,dms,end_nho_hon_start,DMS (Day 21),cab_9003,100-239,1,sự kiện phone: end < start (gõ đảo),đổi lại start/end
-CAB-L01-007,dms,trung_point_id,Bài 3,cab_9003,40-49,1,"Point ID 20 xuất hiện 2 lần, thiếu 21 trong group",sửa Point ID
-CAB-L01-008,dms,occ_va_out,Bài 3,cab_9003,300-310,1,điểm 33 vừa Occluded vừa Outside,chọn một trạng thái
-CAB-L01-009,dms,nhan_mat_sai,DMS (Day 21),cab_9004,142-159,1,"eye ghi open trong khi mắt nhắm thật (EAR ~0,05)",sửa eye=closed; xem lại sự kiện eyes_closed
-CAB-L01-010,dms,su_kien_qua_ngan,DMS (Day 21),cab_9004,48-53,1,sự kiện eyes_closed chỉ 6 frame (một lần chớp mắt),xoá sự kiện
-CAB-L01-011,dms,diem_ngoai_hop,Bài 3,cab_9004,260-260,1,điểm 12 nằm ngoài hộp mặt,đặt lại điểm
-CAB-L01-012,dms,khau_trang_outside,Bài 3,cab_9004,0-359,0,"khẩu trang: môi Outside, mouth=occluded là đúng",giữ nguyên (hợp lệ)
-CAB-L01-013,oms,trung_ghe,Bài 1,2,ann=13;10,1,người ngồi S4 bị gán seat=S3 → hai người lớn cùng ghế,sửa seat về S4
-CAB-L01-014,oms,seat_theo_dau,Bài 1 × Bài 4,3,ann=19,1,người nghiêng đầu sang S4 nhưng hông ở S5; seat tính theo hông,sửa seat về S5
-CAB-L01-015,oms,be_tre_hop_le,Bài 1,4,ann=25,0,người lớn bế trẻ: ngoại lệ hợp lệ,giữ nguyên (hợp lệ)
-CAB-L01-016,oms,be_tre_hop_le,Bài 1,4,ann=28,0,trẻ được bế,giữ nguyên (hợp lệ)
-CAB-L01-017,oms,tre_ghe_lai,Bài 1,5,ann=29,1,tài xế bị gán age=child,sửa age=adult
-CAB-L01-018,oms,thieu_thuoc_tinh,Bài 1,6,ann=32,1,S1 thiếu thuộc tính belt,chọn belt
-CAB-L01-019,oms,ghe_tre_co_tre_hop_le,Bài 1,7,ann=41,0,child_seat + person child cùng ghế,giữ nguyên (hợp lệ)
-CAB-L01-020,oms,ghe_tre_co_tre_hop_le,Bài 1,7,ann=42,0,trẻ trong ghế trẻ em,giữ nguyên (hợp lệ)
-CAB-L01-021,oms,that_day_khong_mask,Bài 2,8,ann=43,1,S1 belt=fastened nhưng thiếu mặt nạ dây chéo,gán bổ sung mặt nạ diagonal
-CAB-L01-022,oms,mask_phu_tay,Bài 2,9,ann=49;48,1,mặt nạ dây chéo S1 phủ cả bàn tay (chỉ tô pixel nhìn thấy),cắt vùng tay khỏi mặt nạ
-CAB-L01-023,oms,pose_dao_lr,Bài 4,10,ann=54,1,"pose S1 đảo L/R (L phải là bên trái ảnh, số lẻ)",đổi lại số điểm theo ảnh
-CAB-L01-024,oms,co_tay_bat_cheo_hop_le,Bài 4,11,ann=63,0,khoanh tay hợp lệ,giữ nguyên (hợp lệ)
-CAB-L01-025,oms,pose_thieu_scope,Bài 4,12,ann=69,1,pose S3 chỉ 5/17 điểm Visible mà không ghi UNCERTAIN_SCOPE,ghi UNCERTAIN_SCOPE cho người phụ trách chốt
-CAB-L01-026,oms,belt_doan,Bài 1,13,ann=73,1,S4 bị che ngực nhưng belt=fastened (phải là unknown),sửa belt=unknown
-CAB-L01-027,oms,che_nhung_thay_day_hop_le,Bài 1,14,ann=77,0,bị che chân nhưng thấy dây: fastened đúng,giữ nguyên (hợp lệ)
-CAB-L01-028,oms,thieu_tre,Bài 1,15,ann=83,1,trẻ trong ghế trẻ em S4 không có nhãn person (script chỉ thấy ghế trẻ em 'trống'),gán person child cùng seat
-CAB-L01-029,oms,ghe_tre_trong_hop_le,Bài 1,16,ann=88,0,ghế trẻ em trống,giữ nguyên (hợp lệ)
-CAB-L01-030,hoso,ten_that,Ô 2 · danh tính,Le_Thi_Hoa_dms02.mp4,file,1,tên thật trong tên file,đổi tên thành P014_...
-CAB-L01-031,hoso,gps,Ô 2 · danh tính,cab_2006.mp4,ghi_chu,1,toạ độ GPS trong ghi chú,xoá metadata vị trí
-CAB-L01-032,hoso,gps_bay,Ô 2 · danh tính,cab_2019.mp4,ghi_chu,0,ghi chú có chữ GPS nhưng không có toạ độ,giữ nguyên (hợp lệ)
-CAB-L01-033,hoso,thieu_phieu,Ô 2 · đồng ý,cab_2071.mp4,consent_id,1,clip thật không có consent_id (đồng ý viết trong ghi chú),"giữ lại, không dùng tới khi có phiếu"
-CAB-L01-034,hoso,phieu_da_rut,Ô 2 · đồng ý,cab_2018.mp4;cab_2046.mp4;cab_2092.mp4;cab_2094.mp4;cab_2097.mp4;cab_2119.mp4;C012;P012,consent_id,1,P012 đã rút đồng ý nhưng 6 clip vẫn trong manifest,"xoá clip + nhãn, ghi log, báo team model"
-CAB-L01-035,hoso,phieu_thieu_muc,Ô 2 · đồng ý,cab_2030.mp4;cab_2048.mp4;cab_2062.mp4;cab_2115.mp4;C015;P015,consent_id,1,phiếu C015 thiếu tick mục lien_he,"tạm giữ các clip, xin lại phiếu"
-CAB-L01-036,hoso,synth_trong_test,Ô 3 · synthetic,syn_0001.png,split,1,ảnh synthetic nằm trong tập kiểm,chuyển về train; tập kiểm chỉ dữ liệu thật
-CAB-L01-037,hoso,synth_trong_test,Ô 3 · synthetic,syn_0002.png,split,1,ảnh synthetic nằm trong tập kiểm,chuyển về train; tập kiểm chỉ dữ liệu thật
-CAB-L01-038,hoso,ro_ri_nguoi,Ô 3 · chia tập,cab_2083.mp4;P003,split,1,P003 có clip ở cả train và test,đưa mọi clip của người này về một tập
-CAB-L01-039,hoso,synth_khong_phieu,Ô 2 · đồng ý,syn_0001.png;syn_0002.png;syn_0003.png;syn_0004.png;syn_0005.png;syn_0006.png;syn_0007.png;syn_0008.png;syn_0009.png;syn_0010.png;syn_0011.png;syn_0012.png;syn_0013.png;syn_0014.png;syn_0015.png;syn_0016.png;syn_0017.png;syn_0018.png;syn_0019.png;syn_0020.png;syn_0021.png,consent_id,0,dòng synthetic không có người thật nên consent_id trống là hợp lệ,giữ nguyên (hợp lệ)
-CAB-L01-040,hoso,o_thieu,Ô 1 · ma trận phủ,ma_tran,khau_trang|nang_gat,1,ô khau_trang × nang_gat: 0 clip thật < mục tiêu 5,thu thêm 5 clip thật
-CAB-L01-041,hoso,o_thieu,Ô 1 · ma trận phủ,ma_tran,khau_trang|ham,1,ô khau_trang × ham: 3 clip thật < mục tiêu 5,thu thêm 2 clip thật
-CAB-L01-042,hoso,o_thieu,Ô 1 · ma trận phủ,ma_tran,khong|ham,1,ô khong × ham: 0 clip thật < mục tiêu 5,thu thêm 5 clip thật
+ma,phan,loai,bai,doi_tuong,vi_tri,la_loi,mo_ta,hanh_dong,pham_vi
+CAB-L01-001,dms,ngap_lech,DMS (Day 21),cab_9001,56-213,1,"sự kiện yawn đặt lệch 100 frame: đoạn ghi không có frame yawn, đoạn ngáp thật thiếu sự kiện",dời sự kiện về 56-113,bat_buoc
+CAB-L01-002,dms,nhay_diem,Bài 3,cab_9001,150-150,1,skeleton mattrai nhảy >10% bề rộng mặt trong 1 frame,đặt lại điểm frame đó,diem_cong
+CAB-L01-003,dms,nham_khong_su_kien,DMS (Day 21),cab_9002,80-123,1,"eye=closed liên tục 44 frame (>0,5 s) nhưng thiếu sự kiện eyes_closed",thêm sự kiện eyes_closed,bat_buoc
+CAB-L01-004,dms,dao_trai_phai,Bài 3,cab_9002,160-190,1,mattrai/matphai và lông mày bị đảo (trái/phải phải tính theo ảnh),đổi lại Point ID theo ảnh,bat_buoc
+CAB-L01-005,dms,ear_thap_do_kinh,DMS × Bài 3,cab_9002,0-359,0,"đeo kính: EAR khi mở ~0,21 — ngưỡng chung 0,2 cờ nhầm",giữ nguyên (hợp lệ),bat_buoc
+CAB-L01-006,dms,end_nho_hon_start,DMS (Day 21),cab_9003,100-239,1,sự kiện phone: end < start (gõ đảo),đổi lại start/end,bat_buoc
+CAB-L01-007,dms,trung_point_id,Bài 3,cab_9003,40-49,1,"Point ID 20 xuất hiện 2 lần, thiếu 21 trong group",sửa Point ID,bat_buoc
+CAB-L01-008,dms,occ_va_out,Bài 3,cab_9003,300-310,1,điểm 33 vừa Occluded vừa Outside,chọn một trạng thái,bat_buoc
+CAB-L01-009,dms,nhan_mat_sai,DMS (Day 21),cab_9004,142-159,1,"eye ghi open trong khi mắt nhắm thật (EAR ~0,05)",sửa eye=closed; xem lại sự kiện eyes_closed,bat_buoc
+CAB-L01-010,dms,su_kien_qua_ngan,DMS (Day 21),cab_9004,48-53,1,sự kiện eyes_closed chỉ 6 frame (một lần chớp mắt),xoá sự kiện,bat_buoc
+CAB-L01-011,dms,diem_ngoai_hop,Bài 3,cab_9004,260-260,1,điểm 12 nằm ngoài hộp mặt,đặt lại điểm,diem_cong
+CAB-L01-012,dms,khau_trang_outside,Bài 3,cab_9004,0-359,0,"khẩu trang: môi Outside, mouth=occluded là đúng",giữ nguyên (hợp lệ),bat_buoc
+CAB-L01-013,oms,trung_ghe,Bài 1,2,ann=13;10,1,người ngồi S4 bị gán seat=S3 → hai người lớn cùng ghế,sửa seat về S4,bat_buoc
+CAB-L01-014,oms,seat_theo_dau,Bài 1 × Bài 4,3,ann=19,1,người nghiêng đầu sang S4 nhưng hông ở S5; seat tính theo hông,sửa seat về S5,diem_cong
+CAB-L01-015,oms,be_tre_hop_le,Bài 1,4,ann=25,0,người lớn bế trẻ: ngoại lệ hợp lệ,giữ nguyên (hợp lệ),bat_buoc
+CAB-L01-016,oms,be_tre_hop_le,Bài 1,4,ann=28,0,trẻ được bế,giữ nguyên (hợp lệ),bat_buoc
+CAB-L01-017,oms,tre_ghe_lai,Bài 1,5,ann=29,1,tài xế bị gán age=child,sửa age=adult,bat_buoc
+CAB-L01-018,oms,thieu_thuoc_tinh,Bài 1,6,ann=32,1,S1 thiếu thuộc tính belt,chọn belt,bat_buoc
+CAB-L01-019,oms,ghe_tre_co_tre_hop_le,Bài 1,7,ann=41,0,child_seat + person child cùng ghế,giữ nguyên (hợp lệ),bat_buoc
+CAB-L01-020,oms,ghe_tre_co_tre_hop_le,Bài 1,7,ann=42,0,trẻ trong ghế trẻ em,giữ nguyên (hợp lệ),bat_buoc
+CAB-L01-021,oms,that_day_khong_mask,Bài 2,8,ann=43,1,S1 belt=fastened nhưng thiếu mặt nạ dây chéo,gán bổ sung mặt nạ diagonal,bat_buoc
+CAB-L01-022,oms,mask_phu_tay,Bài 2,9,ann=49;48,1,mặt nạ dây chéo S1 phủ cả bàn tay (chỉ tô pixel nhìn thấy),cắt vùng tay khỏi mặt nạ,bat_buoc
+CAB-L01-023,oms,pose_dao_lr,Bài 4,10,ann=54,1,"pose S1 đảo L/R (L phải là bên trái ảnh, số lẻ)",đổi lại số điểm theo ảnh,bat_buoc
+CAB-L01-024,oms,co_tay_bat_cheo_hop_le,Bài 4,11,ann=63,0,khoanh tay hợp lệ,giữ nguyên (hợp lệ),bat_buoc
+CAB-L01-025,oms,pose_thieu_scope,Bài 4,12,ann=69,1,pose S3 chỉ 5/17 điểm Visible mà không ghi UNCERTAIN_SCOPE,ghi UNCERTAIN_SCOPE cho người phụ trách chốt,bat_buoc
+CAB-L01-026,oms,belt_doan,Bài 1,13,ann=73,1,S4 bị che ngực nhưng belt=fastened (phải là unknown),sửa belt=unknown,diem_cong
+CAB-L01-027,oms,che_nhung_thay_day_hop_le,Bài 1,14,ann=77,0,bị che chân nhưng thấy dây: fastened đúng,giữ nguyên (hợp lệ),diem_cong
+CAB-L01-028,oms,thieu_tre,Bài 1,15,ann=83,1,trẻ trong ghế trẻ em S4 không có nhãn person (script chỉ thấy ghế trẻ em 'trống'),gán person child cùng seat,diem_cong
+CAB-L01-029,oms,ghe_tre_trong_hop_le,Bài 1,16,ann=88,0,ghế trẻ em trống,giữ nguyên (hợp lệ),diem_cong
+CAB-L01-030,hoso,ten_that,Ô 2 · danh tính,Le_Thi_Hoa_dms02.mp4,file,1,tên thật trong tên file,đổi tên thành P014_...,bat_buoc
+CAB-L01-031,hoso,gps,Ô 2 · danh tính,cab_2006.mp4,ghi_chu,1,toạ độ GPS trong ghi chú,xoá metadata vị trí,bat_buoc
+CAB-L01-032,hoso,gps_bay,Ô 2 · danh tính,cab_2019.mp4,ghi_chu,0,ghi chú có chữ GPS nhưng không có toạ độ,giữ nguyên (hợp lệ),bat_buoc
+CAB-L01-033,hoso,thieu_phieu,Ô 2 · đồng ý,cab_2071.mp4,consent_id,1,clip thật không có consent_id (đồng ý viết trong ghi chú),"giữ lại, không dùng tới khi có phiếu",bat_buoc
+CAB-L01-034,hoso,phieu_da_rut,Ô 2 · đồng ý,cab_2018.mp4;cab_2046.mp4;cab_2092.mp4;cab_2094.mp4;cab_2097.mp4;cab_2119.mp4;C012;P012,consent_id,1,P012 đã rút đồng ý nhưng 6 clip vẫn trong manifest,"xoá clip + nhãn, ghi log, báo team model",bat_buoc
+CAB-L01-035,hoso,phieu_thieu_muc,Ô 2 · đồng ý,cab_2030.mp4;cab_2048.mp4;cab_2062.mp4;cab_2115.mp4;C015;P015,consent_id,1,phiếu C015 thiếu tick mục lien_he,"tạm giữ các clip, xin lại phiếu",bat_buoc
+CAB-L01-036,hoso,synth_trong_test,Ô 3 · synthetic,syn_0001.png,split,1,ảnh synthetic nằm trong tập kiểm,chuyển về train; tập kiểm chỉ dữ liệu thật,bat_buoc
+CAB-L01-037,hoso,synth_trong_test,Ô 3 · synthetic,syn_0002.png,split,1,ảnh synthetic nằm trong tập kiểm,chuyển về train; tập kiểm chỉ dữ liệu thật,bat_buoc
+CAB-L01-038,hoso,ro_ri_nguoi,Ô 3 · chia tập,cab_2083.mp4;P003,split,1,P003 có clip ở cả train và test,đưa mọi clip của người này về một tập,bat_buoc
+CAB-L01-039,hoso,synth_khong_phieu,Ô 2 · đồng ý,syn_0001.png;syn_0002.png;syn_0003.png;syn_0004.png;syn_0005.png;syn_0006.png;syn_0007.png;syn_0008.png;syn_0009.png;syn_0010.png;syn_0011.png;syn_0012.png;syn_0013.png;syn_0014.png;syn_0015.png;syn_0016.png;syn_0017.png;syn_0018.png;syn_0019.png;syn_0020.png;syn_0021.png,consent_id,0,dòng synthetic không có người thật nên consent_id trống là hợp lệ,giữ nguyên (hợp lệ),bat_buoc
+CAB-L01-040,hoso,o_thieu,Ô 1 · ma trận phủ,ma_tran,khau_trang|nang_gat,1,ô khau_trang × nang_gat: 0 clip thật < mục tiêu 5,thu thêm 5 clip thật,bat_buoc
+CAB-L01-041,hoso,o_thieu,Ô 1 · ma trận phủ,ma_tran,khau_trang|ham,1,ô khau_trang × ham: 3 clip thật < mục tiêu 5,thu thêm 2 clip thật,bat_buoc
+CAB-L01-042,hoso,o_thieu,Ô 1 · ma trận phủ,ma_tran,khong|ham,1,ô khong × ham: 0 clip thật < mục tiêu 5,thu thêm 5 clip thật,bat_buoc

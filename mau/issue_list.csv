@@ -1,3 +1,3 @@
 ma_issue,phan,doi_tuong,vi_tri,anh_cat_hoac_toa_do,bai_phien_ban_dieu_khoan,quyet_dinh,viec_can_lam,nguoi_xu_ly,quy_tac_script,ghi_chu
-I-001,oms,21,ann=146;145,issue/oms_21_tay.png,"Bài 2 · Day22-OMS và kiểm tra · chỉ tô pixel nhìn thấy",loi_that,"cắt vùng tay khỏi mặt nạ dây chéo S1",nha_thau (anh Hoàng),mat_na_phu_tay,ví dụ mẫu — xoá dòng này khi nộp
-I-002,dms,cab_1006,120-189,issue/cab_1006_f150.png,"Bài 3 · Day21-DMS · thứ tự dọc chỉ là gợi ý",hop_le,"giữ nguyên; ghi chú: mặt ngửa, camera táp-lô",—,thu_tu_doc,ví dụ mẫu — xoá dòng này khi nộp
+I-001,oms,9000,ann=9000,ket-qua/issue/vi_du.png,"Bài 2 · Day22-OMS · chỉ tô pixel nhìn thấy",loi_that,kiểm và chỉnh mặt nạ,QA01,mat_na_phu_tay,ví dụ minh họa — xóa trước khi nộp
+I-002,hoso,clip_vi_du.mp4,consent_id,"manifest.csv · clip_vi_du.mp4 · cột consent_id","Ô 2 · Day23 · kiểm phiếu",loi_that,tạm giữ clip và xin phiếu,QA02,thieu_phieu,ví dụ minh họa — xóa trước khi nộp
