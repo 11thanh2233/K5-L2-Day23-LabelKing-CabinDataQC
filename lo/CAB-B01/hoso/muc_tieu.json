@@ -1,0 +1,16 @@
+{
+ "muc_tieu_moi_o": 10,
+ "hang": [
+  "kinh",
+  "khau_trang",
+  "khong"
+ ],
+ "cot": [
+  "ngay",
+  "dem_ir",
+  "nang_gat",
+  "nang_xien",
+  "ham"
+ ],
+ "ghi_chu": "ma trận đếm theo clip THẬT; phụ kiện lấy từ nguoi_tham_gia.csv qua person_id"
+}
