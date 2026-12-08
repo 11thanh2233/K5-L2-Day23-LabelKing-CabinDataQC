@@ -1,13 +1,14 @@
 """xem.py — mở "ảnh" để người kiểm xác nhận cờ (máy gắn cờ, người nhìn ảnh mới quyết).
 
-  python xem.py oms  lo/CAB-B01 21            -> xem_oms_21.png  (ảnh + box, mặt nạ dây, pose)
-  python xem.py dms  lo/CAB-B01 cab_1003 160  -> xem_cab_1003_f160.png (frame + 50 điểm + nhãn frame)
-  python xem.py ear  lo/CAB-B01 cab_1003      -> xem_cab_1003_ear.png (EAR/MAR theo thời gian + nhãn + sự kiện)
+  python src/xem.py oms  lo/CAB-B01 21            -> xem_oms_21.png  (ảnh + box, mặt nạ dây, pose)
+  python src/xem.py dms  lo/CAB-B01 cab_1003 160  -> xem_cab_1003_f160.png (frame + 50 điểm + nhãn frame)
+  python src/xem.py ear  lo/CAB-B01 cab_1003      -> xem_cab_1003_ear.png (EAR/MAR theo thời gian + nhãn + sự kiện)
 
 Cần: pillow; đọc frame video dùng opencv-python (nếu có) hoặc ffmpeg; biểu đồ dùng matplotlib.
 Mẹo: lưu ảnh cắt (crop) vùng lỗi vào thư mục issue/ để đính kèm danh sách issue.
 """
-import csv, json, os, subprocess, sys, tempfile
+import argparse, csv, json, os, subprocess
+from io import BytesIO
 from collections import defaultdict
 from PIL import Image, ImageDraw, ImageFont
 from cabin_chuan import ear_mat, mar, SKELETON
@@ -60,15 +61,34 @@ def xem_oms(lo, img_id):
     out = f"xem_oms_{img_id}.png"; im.save(out); print("->", out)
 
 def doc_frame(video, frame):
+    if frame < 0:
+        raise ValueError(f"Frame phải từ 0 trở lên, nhận {frame}")
     try:
         import cv2
-        cap = cv2.VideoCapture(video); cap.set(cv2.CAP_PROP_POS_FRAMES, int(frame)); ok, fr = cap.read()
-        if ok: return Image.fromarray(cv2.cvtColor(fr, cv2.COLOR_BGR2RGB))
     except ImportError:
-        pass
-    tmp = os.path.join(tempfile.gettempdir(), "xem_frame.png")
-    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", video, "-vf", f"select=eq(n\\,{int(frame)})", "-vframes", "1", tmp], check=True)
-    return Image.open(tmp).convert("RGB")
+        cv2 = None
+    if cv2 is not None:
+        cap = cv2.VideoCapture(os.fspath(video))
+        try:
+            cap.set(cv2.CAP_PROP_POS_FRAMES, frame)
+            ok, pixels = cap.read()
+            if ok:
+                return Image.fromarray(cv2.cvtColor(pixels, cv2.COLOR_BGR2RGB))
+        finally:
+            cap.release()
+    try:
+        result = subprocess.run(
+            ["ffmpeg", "-loglevel", "error", "-i", os.fspath(video), "-vf",
+             f"select=eq(n\\,{frame})", "-frames:v", "1", "-f", "image2pipe", "-vcodec", "png", "pipe:1"],
+            capture_output=True,
+        )
+    except FileNotFoundError as exc:
+        raise ValueError("Cần OpenCV đọc được clip hoặc ffmpeg có trong PATH.") from exc
+    if result.returncode or not result.stdout:
+        details = result.stderr.decode("utf-8", errors="replace").strip()
+        raise ValueError(f"Không đọc được frame {frame} trong {video}" + (f" ({details})" if details else ""))
+    with Image.open(BytesIO(result.stdout)) as decoded:
+        return decoded.convert("RGB")
 
 def xem_dms(lo, clip, frame):
     frame = int(frame)
@@ -115,7 +135,25 @@ def xem_ear(lo, clip):
     out = f"xem_{clip}_ear.png"; fig.savefig(out, dpi=110); print("->", out)
 
 if __name__ == "__main__":
-    if len(sys.argv) < 4: print(__doc__); sys.exit(1)
-    loai, lo = sys.argv[1], sys.argv[2]
-    {"oms": lambda: xem_oms(lo, sys.argv[3]), "dms": lambda: xem_dms(lo, sys.argv[3], sys.argv[4]),
-     "ear": lambda: xem_ear(lo, sys.argv[3])}[loai]()
+    parser = argparse.ArgumentParser(description="Xuất ảnh và biểu đồ kiểm cờ Cabin QC.")
+    commands = parser.add_subparsers(dest="kind", required=True)
+    oms = commands.add_parser("oms")
+    oms.add_argument("lot")
+    oms.add_argument("image_id", type=int)
+    dms = commands.add_parser("dms")
+    dms.add_argument("lot")
+    dms.add_argument("clip")
+    dms.add_argument("frame", type=int)
+    ear = commands.add_parser("ear")
+    ear.add_argument("lot")
+    ear.add_argument("clip")
+    args = parser.parse_args()
+    try:
+        if args.kind == "oms":
+            xem_oms(args.lot, args.image_id)
+        elif args.kind == "dms":
+            xem_dms(args.lot, args.clip, args.frame)
+        else:
+            xem_ear(args.lot, args.clip)
+    except (OSError, ValueError, StopIteration) as error:
+        parser.exit(2, f"Không thể xuất ảnh: {str(error) or 'không có ảnh hoặc nhãn tương ứng'}\n")

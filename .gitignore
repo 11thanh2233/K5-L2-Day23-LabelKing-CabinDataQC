@@ -1,0 +1,15 @@
+/.venv/
+/venv/
+__pycache__/
+*.py[cod]
+/.pytest_cache/
+.env
+.env.*
+/xem_*.png
+/*.zip
+/r_luyen.csv
+/report.csv
+/tam/
+/out/
+/local/
+tu_cham_*.csv

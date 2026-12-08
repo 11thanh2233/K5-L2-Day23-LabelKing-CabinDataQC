@@ -1,7 +1,7 @@
 # Day 23 · GĐ2 — Thực hành: kiểm chéo lô cabin CAB-B01 theo Bài 1–4
 
 AI20K · L2–L3 · Section 6 Trong cabin. Buổi 4 giờ: lý thuyết + demo, rồi 60 phút thực hành trong lớp.
-Phần còn lại là **Lab Assignment**, nộp trên LMS trước buổi Day 24.
+Phần còn lại là **Lab Assignment** làm theo nhóm. Xem [hướng dẫn nộp](SUBMISSION.md) về fork, hồ sơ và hạn LMS.
 
 ## Bối cảnh
 
@@ -15,12 +15,13 @@ nhưng định dạng và quy ước nhãn giống hệt Day 21–22.
 ## Trong thư mục
 
 ```
-cabin_chuan.py      quy ước nhãn của khoá (đọc trước!) + hàm EAR, MAR, runs
-kiem_cabin.py       script QC của bạn: 4 phần có sẵn + TODO-1…7 + phần tuỳ chọn
-cham_report.py      đối chiếu report với đáp án lô luyện
-xem.py              mở ảnh/frame có vẽ nhãn để xác nhận cờ
-mau/                mẫu: issue_list.csv, ho_so_o4.md, prompt_ai.md, tu_cham.csv
+src/cabin_chuan.py  quy ước nhãn của khoá (đọc trước!) + hàm EAR, MAR, runs
+src/kiem_cabin.py   script QC của bạn: 4 phần có sẵn + TODO-1…7 + phần tuỳ chọn
+src/cham_report.py  đối chiếu report với đáp án lô luyện
+src/xem.py          mở ảnh/frame có vẽ nhãn để xác nhận cờ
+mau/                mẫu issue list, prompt, tự chấm và báo cáo cá nhân
 luyen/CAB-L01/      lô luyện (4 clip DMS, 16 ảnh OMS, 141 dòng manifest) + luyen/dap_an_CAB-L01.csv
+report/team/        mẫu Ô 4 của nhóm và nơi nộp báo cáo cá nhân
 lo/CAB-B01/         lô chấm (8 clip DMS, 40 ảnh OMS, 354 dòng manifest), không có đáp án
 ```
 
@@ -48,18 +49,33 @@ Những điểm khác với lab Day 22, đọc trước khi viết quy tắc OMS
 - Bài 4 (pose): vai 6/7 và hông 12/13 lấy số theo vị trí trên ảnh; khuỷu, cổ tay, gối, cổ chân đi theo vai/hông cùng tay, cùng chân, kể cả khi khoanh tay.
 - Bài 2 (mặt nạ dây) học trong video Day 22; lab Day 22 chỉ thực hành box và pose. Hôm nay bạn chỉ **kiểm** mặt nạ bằng script, không vẽ.
 
+## Bước 0 · Fork và clone
+
+Một thành viên fork repo Student sau khi Coach mở bài, đặt fork ở chế độ public và đặt tên theo [hướng dẫn nộp](SUBMISSION.md). Cả nhóm clone URL HTTPS của fork và mở terminal ở thư mục gốc.
+
 ## Cài đặt
 
-Python 3.10+, `pip install numpy pillow matplotlib` (thêm `opencv-python` hoặc có `ffmpeg` để `xem.py` đọc frame video).
-Chạy được trên Colab: tải zip lên, `!unzip`, rồi chạy như dưới.
+Dùng Python 3.10 trở lên. Tạo môi trường riêng và kích hoạt bằng lệnh tương ứng với terminal.
 
-```bash
-python kiem_cabin.py luyen/CAB-L01 --out r_luyen.csv
-python cham_report.py r_luyen.csv luyen/dap_an_CAB-L01.csv     # bản gốc: recall ~26%, precision ~27%
-python xem.py ear luyen/CAB-L01 cab_9002                       # EAR/MAR theo thời gian + nhãn + sự kiện
-python xem.py dms luyen/CAB-L01 cab_9002 85                    # frame 85 + 50 điểm + nhãn frame
-python xem.py oms luyen/CAB-L01 9                              # ảnh 9 + box, mặt nạ dây, pose
+```sh
+python -m venv .venv
 ```
+
+- PowerShell dùng `.\.venv\Scripts\Activate.ps1`. Nếu PowerShell chặn kích hoạt, dùng `.\.venv\Scripts\python.exe` thay cho `python` trong các lệnh.
+- Bash dùng `source .venv/bin/activate`.
+- Cần FFmpeg trong PATH hoặc `python -m pip install opencv-python` để đọc video. Trên Colab, giải nén bản sao repo, vào đúng thư mục gốc và cài từ `requirements.txt` trước khi chạy các lệnh bằng `!python`.
+
+```sh
+python -m pip install -r requirements.txt
+python src/kiem_cabin.py luyen/CAB-L01 --out r_luyen.csv
+python src/cham_report.py r_luyen.csv luyen/dap_an_CAB-L01.csv
+python src/xem.py ear luyen/CAB-L01 cab_9002
+python src/xem.py dms luyen/CAB-L01 cab_9002 85
+python src/xem.py oms luyen/CAB-L01 9
+```
+
+Bản gốc trên lô luyện có 30 cờ, precision bắt buộc khoảng 27% và recall bắt buộc khoảng 31%. Ba lệnh xem tạo ảnh PNG ở thư mục đang chạy.
+
 
 ## Trong lớp — 60 phút
 
@@ -67,32 +83,20 @@ python xem.py oms luyen/CAB-L01 9                              # ảnh 9 + box, 
 |---|---|
 | 0–10 | Giảng viên demo: chạy bản gốc trên lô luyện, đọc `cham_report`, mở 2 cờ bằng `xem.py` |
 | 10–40 | Làm **TODO-3** (sự kiện ↔ nhãn frame) và **TODO-4** (EAR theo từng clip) trên lô luyện; chạy lại `cham_report` |
-| 40–55 | Chạy trên `lo/CAB-B01`, mở 5 cờ DMS, ghi 5 dòng `issue_list.csv` đủ 4 trường |
+| 40–55 | Chạy trên `lo/CAB-B01`, mở 5 cờ DMS từ checker cơ bản và TODO-3/4, ghi 5 dòng `issue_list.csv` đủ 4 trường |
 | 55–60 | Mỗi nhóm đọc precision / recall lô luyện, một ca "cờ đúng nhưng sửa khác chỗ" |
 
-## Lab Assignment — nộp trên LMS trước Day 24
+## Lab Assignment
 
-1. **Script** — hoàn thành TODO-1…7 trong `kiem_cabin.py`. Mục tiêu trên lô luyện: recall ≥ 80%, precision ≥ 70%.
-2. **Chạy lô chấm** — `python kiem_cabin.py lo/CAB-B01 --out report_CAB-B01.csv`.
-3. **Mở ảnh xác nhận** ít nhất 20 cờ (mọi cờ mức `cao` của OMS + mẫu các phần còn lại). Ghi `issue_list.csv` theo mẫu.
-   Mỗi issue đủ **4 thứ**: mã ảnh/frame · ảnh cắt hoặc toạ độ · Bài + phiên bản guideline + điều khoản · người xử lý + việc cần làm.
-   Ghi rõ `quyet_dinh`: `loi_that` hay `hop_le`. Cờ đúng chưa chắc sửa nhãn: có khi phải sửa điểm Bài 3, có khi giữ nguyên.
-4. **Ô 4 hồ sơ** — điền `mau/ho_so_o4.md`: máy quét gì, người xem gì, precision ước lượng, rủi ro đã biết, quyết định lô.
-5. **Một quy tắc nhờ AI viết** — theo `mau/prompt_ai.md`: nộp prompt + bộ thử 5 sai / 5 đúng + kết quả.
-6. **Ô 5 — tự chấm** — `mau/tu_cham.csv`, nộp riêng cho giảng viên (không vào gói gửi khách).
+1. Hoàn thành TODO-1 đến TODO-7 trong `src/kiem_cabin.py`. Sau khi làm TODO-1, bỏ lời gọi checker thiếu phiếu cơ bản trong `main()`. Dùng [bảng mã QC](docs/ma-quy-tac.md) và kiểm lô luyện với mục tiêu recall bắt buộc ≥80% và precision bắt buộc ≥70%.
+2. Chạy `python src/kiem_cabin.py lo/CAB-B01 --out ket-qua/report_CAB-B01.csv`.
+3. Xác nhận ít nhất 20 cờ, gồm tất cả cờ OMS mức `cao` do script nhóm tạo ra và mẫu ở các phần còn lại. Điền `ket-qua/issue_list.csv` từ mẫu. Với OMS/DMS, lưu ảnh cắt hoặc ghi tọa độ. Với cờ hồ sơ, ghi tên bảng, khóa dòng và cột cần kiểm.
+4. Điền Ô 4 trong `report/team/group_report.md`. Nêu máy quét gì, đã kiểm tay cách nào, phần còn lọt và quyết định lô kèm mã issue.
+5. Nộp quy tắc nhờ AI viết trong `ket-qua/prompt_ai.md` theo mẫu, gồm prompt, 5 ca sai, 5 ca đúng và kết quả.
+6. Mỗi thành viên đưa báo cáo cá nhân lên `report/team/`. Điền Ô 5 theo mẫu `mau/tu_cham.csv` và nộp riêng cho Coach qua LMS theo [hướng dẫn nộp](SUBMISSION.md#nộp-riêng-ô-5).
 
-Nộp một tệp zip: `kiem_cabin.py`, `report_CAB-B01.csv`, `issue_list.csv` + thư mục `issue/` (ảnh cắt), `ho_so_o4.md`, `prompt_ai.md`, `tu_cham.csv`.
+Xem [checkpoint](CHECKPOINTS.md), [quy định](RULES.md), [hướng dẫn nộp](SUBMISSION.md) và [rubric 100 điểm + 10 điểm cộng](RUBRIC.md).
 
-### Thang điểm (100 + 10)
-
-| Phần | Điểm | Chấm thế nào |
-|---|---|---|
-| Script TODO-1…7 | 40 | Giảng viên chạy trên lô chấm với đáp án ẩn: recall theo từng loại lỗi bắt buộc, precision chung |
-| Danh sách issue | 25 | Đủ 4 trường; quyết định đúng ở ca hợp lệ dễ cờ nhầm; việc cần làm đúng chỗ (nhãn hay điểm hay phiếu) |
-| Ô 4 + quyết định lô | 20 | Số liệu khớp report; nói thật phần còn lọt; quyết định có dẫn issue |
-| Quy tắc nhờ AI | 10 | Prompt đủ 4 phần, quy tắc chép từ guideline, bộ thử 5 sai / 5 đúng chạy đúng |
-| Tự chấm | 5 | Chấm thật lòng, có một việc cụ thể làm được trước Day 24 |
-| Tuỳ chọn (+) | +10 | Danh tính nâng cao, MAR + kịch bản, OMS nâng cao, Bài 3 vị trí |
 
 ## Năm điều dễ sai
 
@@ -101,3 +105,9 @@ Nộp một tệp zip: `kiem_cabin.py`, `report_CAB-B01.csv`, `issue_list.csv` +
 3. **Ngưỡng EAR theo từng người** — người đeo kính có EAR lúc mở thấp hơn; một ngưỡng chung sẽ cờ nhầm cả clip.
 4. **Hai box cùng ghế chưa chắc sai** — trẻ trong ghế trẻ em (child_seat + person cùng seat) và người lớn bế trẻ là hợp lệ.
 5. **Báo cáo là câu hỏi** — mở ảnh rồi mới quyết; đừng xoá hay sửa hàng loạt theo cờ.
+
+## Góp ý bài lab
+
+Trên form K5, mục cho Day 23 là **L3 · Day23**. Lớp L2 chọn theo hướng dẫn của Coach.
+
+[Góp ý bài lab](https://docs.google.com/forms/d/e/1FAIpQLSd8Mh7YkGEn-hnaePgbli4KqJ8-rkzCrFOIjr3YyCcrDs1UHA/viewform)

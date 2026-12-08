@@ -10,7 +10,7 @@ Người lập: ……   Ngày: ……   Guideline: Day21-DMS Gán nhãn và ki�
 | OMS (Bài 1, 2, 4) | … ảnh / … nhãn | … | … |
 
 ## 2. Người xem gì
-- Đã mở ảnh/video: … cờ (cách chọn: tất cả mức cao + mẫu ngẫu nhiên … cờ mức tb/thấp).
+- Đã mở ảnh/video: … cờ (cách chọn: tất cả cờ OMS mức cao + mẫu các phần còn lại; tổng ít nhất 20 cờ).
 - Trong số đã mở: … lỗi thật, … hợp lệ  ->  precision ước lượng = … %.
 - Mẫu kiểm tay ngoài cờ (ảnh/clip KHÔNG bị cờ): … mục, thấy … lỗi -> ước lượng lỗi lọt ≈ …
 
