@@ -283,7 +283,30 @@ def todo5_bai3_cau_truc(L):
       longmaytrai (0–4) nhỏ hơn longmayphai (5–9).
     Gộp các frame liền nhau bằng gop_frame() để báo theo đoạn.
     """
-    pass
+    loi = defaultdict(list)                            # (clip, quy_tac, chi_tiet) -> [frame]
+    for (clip, fr), ds in L["diem"].items():
+        for grp in sorted({p["group"] for p in ds}):
+            g = [p for p in ds if p["group"] == grp]
+            dem = Counter(int(p["point_id"]) for p in g)
+            for pid in sorted(k for k, n in dem.items() if n > 1):
+                loi[(clip, "trung_point_id", f"{grp}: point {pid} lặp")].append(fr)
+            co_sk = {p["skeleton"] for p in g}
+            for sk in SKELETON:
+                if sk not in co_sk:
+                    loi[(clip, "thieu_skeleton", f"{grp}: thiếu {sk}")].append(fr)
+            for p in g:
+                if p["occluded"] == "1" and p["outside"] == "1":
+                    loi[(clip, "occ_va_out", f"{grp}: điểm {p['point_id']} Occluded + Outside")].append(fr)
+            x = defaultdict(list)
+            for p in g:
+                if p["x"] != "":
+                    x[p["skeleton"]].append(float(p["x"]))
+            for trai, phai in (("mattrai", "matphai"), ("longmaytrai", "longmayphai")):
+                if x[trai] and x[phai] and statistics.mean(x[trai]) >= statistics.mean(x[phai]):
+                    loi[(clip, "dao_trai_phai", f"{grp}: {trai} nằm bên phải {phai} trên ảnh")].append(fr)
+    for (clip, qt, ct), frs in sorted(loi.items()):
+        for a, b in gop_frame(frs):
+            flag("dms", clip, f"{a}-{b}", qt, "cao", "Bài 3", f"{ct} ({b-a+1} frame)")
 
 def todo6_bai2_mat_na(L):
     """TODO-6 (Bài 2, mặt nạ dây an toàn; category 'seatbelt', attributes part/seat).
