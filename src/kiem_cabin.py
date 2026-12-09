@@ -20,7 +20,7 @@ Phần TODO-1 … TODO-7 là phần bắt buộc của Lab. Phần TUỲ CHỌN 
 Được nhờ trợ lý AI viết code, nhưng: quy tắc lấy từ guideline, không để AI đoán;
 chạy thử trên dòng sai cố ý và dòng đúng trước khi tin; không dán ảnh mặt vào AI.
 """
-import argparse, csv, json, math, os, re, statistics
+import argparse, csv, json, math, os, re, statistics, sys
 from collections import Counter, defaultdict
 
 from cabin_chuan import (GIA_TRI, SU_KIEN, SO_FRAME_TOI_THIEU, SKELETON, EAR_DIEM, GHE,
@@ -140,7 +140,28 @@ def todo1_hoso_phieu(L):
       nguoi_tick = nguoi_tham_gia (tự nguyện), trang_thai khác da_rut.
     Gợi ý: báo theo từng file của manifest, doi_tuong = tên file.
     """
-    pass
+    o_tick = ("muc_dich", "du_lieu", "thoi_han", "rut_lai", "lien_he", "don_vi")
+    for r in L["manifest"]:
+        if r["source"] != "real":
+            continue                                   # synthetic: không có người thật, không cần phiếu
+        f, cid = r["file"], r["consent_id"]
+        if not cid:
+            flag("hoso", f, "consent_id", "thieu_phieu", "cao", "Ô 2", f"{r['person_id']}: clip thật không có consent_id")
+            continue
+        p = L["phieu"].get(cid)
+        if p is None:
+            flag("hoso", f, "consent_id", "phieu_khong_ton_tai", "cao", "Ô 2", f"{cid} không có trong phieu_dong_y.csv")
+            continue
+        if p["person_id"] != r["person_id"]:
+            flag("hoso", f, "consent_id", "phieu_sai_nguoi", "cao", "Ô 2", f"{cid} của {p['person_id']}, clip của {r['person_id']}")
+            continue
+        ly_do = [f"thiếu tick {k}" for k in o_tick if p[k] != "1"]
+        if p["nguoi_tick"] != "nguoi_tham_gia":
+            ly_do.append(f"nguoi_tick={p['nguoi_tick']}")
+        if p["trang_thai"] == "da_rut":
+            ly_do.append(f"đã rút {p['ngay_rut']}")
+        if ly_do:
+            flag("hoso", f, "consent_id", "phieu_khong_hop_le", "cao", "Ô 2", f"{cid}: " + "; ".join(ly_do))
 
 def todo2_hoso_chia_tap_ma_tran(L):
     """TODO-2 (Ô 1, Ô 3).
@@ -149,7 +170,27 @@ def todo2_hoso_chia_tap_ma_tran(L):
     b) Ma trận phủ: đếm clip THẬT theo (phu_kien của người, light). Phụ kiện lấy từ nguoi_tham_gia.csv
        qua person_id. Ô nào < muc_tieu.json["muc_tieu_moi_o"] -> flag("hoso", "ma_tran", "kinh|ham", "o_thieu", ...).
     """
-    pass
+    nguon = {r["file"]: r["source"] for r in L["manifest"]}
+    nguoi = {r["file"]: r["person_id"] for r in L["manifest"]}
+    tap_cua_nguoi = defaultdict(lambda: defaultdict(list))
+    for f, tap in L["chia_tap"].items():
+        if tap == "test" and nguon.get(f) != "real":
+            flag("hoso", f, "split", "synth_trong_test", "cao", "Ô 3", f"source={nguon.get(f)} nằm ở test")
+        if nguon.get(f) == "real" and f in nguoi:
+            tap_cua_nguoi[nguoi[f]][tap].append(f)
+    for pid, taps in tap_cua_nguoi.items():
+        if "train" in taps and "test" in taps:
+            flag("hoso", pid, "split", "ro_ri_nguoi", "cao", "Ô 3",
+                 f"train: {len(taps['train'])} clip; test: {', '.join(taps['test'])}")
+    mt = L["muc_tieu"]
+    dem = Counter((L["nguoi"].get(r["person_id"], {}).get("phu_kien"), r["light"])
+                  for r in L["manifest"] if r["source"] == "real")
+    for pk in mt["hang"]:
+        for light in mt["cot"]:
+            n = dem[(pk, light)]
+            if n < mt["muc_tieu_moi_o"]:
+                flag("hoso", "ma_tran", f"{pk}|{light}", "o_thieu", "tb", "Ô 1",
+                     f"{n} clip thật < mục tiêu {mt['muc_tieu_moi_o']}")
 
 def todo3_dms_su_kien_vs_frame(L):
     """TODO-3 (DMS). Đối chiếu hai chiều giữa events.csv và nhãn từng frame:
@@ -227,11 +268,13 @@ def tuychon_bai3_vi_tri(L):
 
 # =====================================================================
 def main():
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")   # Windows console cp1252 không in được tiếng Việt
     ap = argparse.ArgumentParser()
     ap.add_argument("lo"); ap.add_argument("--out", default="report.csv")
     a = ap.parse_args()
     L = nap_lo(a.lo)
-    for fn in (hoso_danh_tinh_co_ban, hoso_thieu_phieu_co_ban, dms_bang_su_kien, oms_bai1_co_ban,
+    for fn in (hoso_danh_tinh_co_ban, dms_bang_su_kien, oms_bai1_co_ban,
                todo1_hoso_phieu, todo2_hoso_chia_tap_ma_tran, todo3_dms_su_kien_vs_frame, todo4_dms_ear,
                todo5_bai3_cau_truc, todo6_bai2_mat_na, todo7_bai4_pose,
                tuychon_danh_tinh_nang_cao, tuychon_dms_mar_kich_ban, tuychon_oms_nang_cao, tuychon_bai3_vi_tri):
