@@ -514,7 +514,43 @@ def tuychon_oms_nang_cao(L):
 def tuychon_bai3_vi_tri(L):
     """(+) điểm ngoài hộp mặt; skeleton nhảy > 10% bề rộng mặt giữa hai frame;
     thứ tự dọc mắt < mũi < miệng (mức thấp: mặt ngửa với camera táp-lô là hợp lệ)."""
-    pass
+    for clip, frs in L["frames"].items():
+        ngoai, nhay, doc = defaultdict(list), defaultdict(list), []
+        tam_f, rong_f, sk_ngoai = {}, {}, set()          # frame -> {skeleton: tâm}; (frame, skeleton) có điểm ngoài hộp
+        for r in frs:
+            fr = int(r["frame"])
+            x1, y1, x2, y2 = (float(r[k]) for k in ("face_x1", "face_y1", "face_x2", "face_y2"))
+            rong_f[fr] = x2 - x1
+            pts = [p for p in L["diem"][(clip, fr)] if p["x"] != "" and p["outside"] == "0"]
+            tam = defaultdict(list)
+            for p in pts:
+                x, y = float(p["x"]), float(p["y"])
+                tam[p["skeleton"]].append((x, y))
+                if not (x1 <= x <= x2 and y1 <= y <= y2):
+                    ngoai[p["point_id"]].append(fr); sk_ngoai.add((fr, p["skeleton"]))
+            tam_f[fr] = {k: (statistics.mean(a for a, _ in v), statistics.mean(b for _, b in v)) for k, v in tam.items()}
+            t = tam_f[fr]
+            if r["head"] != "up" and all(k in t for k in ("mattrai", "matphai", "songmui", "moingoai")):
+                if not (t["mattrai"][1] + t["matphai"][1]) / 2 < t["songmui"][1] < t["moingoai"][1]:
+                    doc.append(fr)                      # head=up (ngửa mặt, camera táp-lô) là hợp lệ: bỏ qua
+        # Nhảy điểm = gai một frame: tâm skeleton lệch > 10% bề rộng mặt so với CẢ frame trước và sau,
+        # trong khi frame trước và sau gần nhau. Đoạn đảo trái/phải kéo dài không phải gai, đã có cờ riêng.
+        for fr in tam_f:
+            a, b, c = tam_f.get(fr - 1), tam_f[fr], tam_f.get(fr + 1)
+            if not a or not c:
+                continue
+            nguong = 0.1 * rong_f[fr]
+            for sk in b:
+                if sk in a and sk in c and (fr, sk) not in sk_ngoai and math.dist(b[sk], a[sk]) > nguong                         and math.dist(b[sk], c[sk]) > nguong and math.dist(a[sk], c[sk]) <= nguong:
+                    nhay[sk].append(fr)
+        for pid, ds in ngoai.items():
+            for a, b in gop_frame(ds):
+                flag("dms", clip, f"{a}-{b}", "diem_ngoai_hop", "tb", "Bài 3", f"điểm {pid} nằm ngoài hộp mặt")
+        for sk, ds in nhay.items():
+            for a, b in gop_frame(ds):
+                flag("dms", clip, f"{a}-{b}", "nhay_diem", "tb", "Bài 3", f"{sk}: gai 1 frame, lệch > 10% bề rộng mặt so với frame trước và sau")
+        for a, b in gop_frame(doc):
+            flag("dms", clip, f"{a}-{b}", "thu_tu_doc", "thap", "Bài 3", "thứ tự dọc mắt < mũi < miệng bị đảo, head khác up")
 
 # =====================================================================
 def main():
