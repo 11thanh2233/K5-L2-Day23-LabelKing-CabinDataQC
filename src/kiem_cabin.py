@@ -404,8 +404,25 @@ def todo7_bai4_pose(L):
 # =====================================================================
 def tuychon_danh_tinh_nang_cao(L):
     """(+) Bắt cả 'tran.thi.binh_...' (họ phổ biến, chữ thường), toạ độ không có chữ GPS,
-    biển số kiểu 30A-512.34. Và đừng cờ 'GPS tắt' — không có toạ độ thì không lộ vị trí."""
-    pass
+    biển số kiểu 30A-512.34. Và đừng cờ 'GPS tắt' — không có toạ độ thì không lộ vị trí.
+    Hàm này thay hẳn hoso_danh_tinh_co_ban trong main() để chữ 'GPS' đơn lẻ không còn bị cờ."""
+    ten_hoa = re.compile(r"[A-Z][a-z]+_[A-Z][a-z]+")
+    ho = "nguyen|tran|le|pham|hoang|huynh|phan|vu|vo|dang|bui|do|ho|ngo|duong|ly|dinh|truong|lam|mai"
+    ten_thuong = re.compile(rf"(?<![a-z])({ho})[._][a-z]+[._][a-z]+", re.I)
+    toa_do = re.compile(r"-?\d{1,3}\.\d{3,}\s*,\s*-?\d{1,3}\.\d{3,}")
+    bien_so = re.compile(r"\b\d{2}[A-Z]{1,2}\d?-\d{3}\.?\d{2}\b")
+    for r in L["manifest"]:
+        f, gc = r["file"], r["ghi_chu"]
+        for cot, txt in (("file", f), ("ghi_chu", gc)):
+            if ten_hoa.search(txt):
+                flag("hoso", f, cot, "danh_tinh_ten", "cao", "Ô 2", f"tên dạng Ho_Ten trong {cot}")
+            elif ten_thuong.search(txt):
+                flag("hoso", f, cot, "danh_tinh_ten_nang_cao", "cao", "Ô 2", f"tên chữ thường '{ten_thuong.search(txt)[0]}' trong {cot}")
+        if toa_do.search(gc):
+            ma = "danh_tinh_gps" if re.search(r"gps", gc, re.I) else "danh_tinh_gps_nang_cao"
+            flag("hoso", f, "ghi_chu", ma, "cao", "Ô 2", f"toạ độ {toa_do.search(gc)[0]}")
+        if bien_so.search(gc):
+            flag("hoso", f, "ghi_chu", "danh_tinh_bien_so", "cao", "Ô 2", f"biển số {bien_so.search(gc)[0]}")
 
 def tuychon_dms_mar_kich_ban(L):
     """(+) MAR (môi trong 42/46, 44/48) cao >= 10 frame mà mouth không phải yawn; số sự kiện
@@ -431,7 +448,7 @@ def main():
     ap.add_argument("lo"); ap.add_argument("--out", default="report.csv")
     a = ap.parse_args()
     L = nap_lo(a.lo)
-    for fn in (hoso_danh_tinh_co_ban, dms_bang_su_kien, oms_bai1_co_ban,
+    for fn in (dms_bang_su_kien, oms_bai1_co_ban,
                todo1_hoso_phieu, todo2_hoso_chia_tap_ma_tran, todo3_dms_su_kien_vs_frame, todo4_dms_ear,
                todo5_bai3_cau_truc, todo6_bai2_mat_na, todo7_bai4_pose,
                tuychon_danh_tinh_nang_cao, tuychon_dms_mar_kich_ban, tuychon_oms_nang_cao, tuychon_bai3_vi_tri):
