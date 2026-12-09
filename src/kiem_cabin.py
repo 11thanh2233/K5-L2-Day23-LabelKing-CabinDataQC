@@ -315,7 +315,55 @@ def todo6_bai2_mat_na(L):
     - hai mặt nạ trùng nhau > 30% diện tích mặt nạ nhỏ hơn.
     Gợi ý: vẽ polygon ra ảnh nhị phân bằng PIL.ImageDraw.polygon rồi so pixel (numpy).
     """
-    pass
+    import numpy as np
+    from PIL import Image, ImageDraw
+    ten = L["ten_lop"]
+    kich_thuoc = {i["id"]: (i["width"], i["height"]) for i in L["coco"]["images"]}
+
+    def mat_na(a, size):
+        im = Image.new("1", size, 0); d = ImageDraw.Draw(im)
+        for poly in a["segmentation"]:
+            d.polygon([(poly[i], poly[i + 1]) for i in range(0, len(poly), 2)], fill=1)
+        return np.array(im, dtype=bool)
+
+    for img, anns in L["anh"].items():
+        size = kich_thuoc[img]
+        day = [a for a in anns if ten[a["category_id"]] == "seatbelt"]
+        nguoi = [a for a in anns if ten[a["category_id"]] == "person"]
+        mn = {a["id"]: mat_na(a, size) for a in day}
+        cheo = defaultdict(list)                        # seat -> mặt nạ diagonal
+        for a in day:
+            if a.get("attributes", {}).get("part") == "diagonal":
+                cheo[a["attributes"].get("seat")].append(a)
+        def trong_box(a, p):                            # tâm mặt nạ nằm trong box person
+            x, y, w, h = a["bbox"]; px, py, pw, ph = p["bbox"]
+            return px <= x + w / 2 <= px + pw and py <= y + h / 2 <= py + ph
+        for p in nguoi:
+            at = p.get("attributes", {})
+            pts = L["pose"].get(p["id"], {})
+            vai_khuat = all(k in pts and pts[k]["occluded"] == "1" for k in (6, 7))
+            # Có mặt nạ chéo trong box nhưng khác seat -> lỗi seat (seat_theo_hong);
+            # hai vai bị che -> belt thiếu căn cứ (belt_khong_can_cu). Không hỏi thiếu mặt nạ.
+            if at.get("belt") == "fastened" and not cheo.get(at.get("seat")) and not vai_khuat                     and not any(trong_box(a, p) for ds in cheo.values() for a in ds):
+                flag("oms", img, f"ann={p['id']}", "thieu_mat_na", "cao", "Bài 2",
+                     f"{at.get('seat')} belt=fastened nhưng không có mặt nạ diagonal")
+            for a in cheo.get(at.get("seat"), []):
+                for so in (10, 11):                     # cổ tay R, L
+                    r = L["pose"].get(p["id"], {}).get(so)
+                    if not r or r["x"] == "" or r["occluded"] != "0" or r["outside"] != "0":
+                        continue
+                    x, y = int(float(r["x"])), int(float(r["y"]))
+                    if 0 <= y < size[1] and 0 <= x < size[0] and mn[a["id"]][y, x]:
+                        flag("oms", img, f"ann={a['id']};{p['id']}", "mat_na_phu_tay", "cao", "Bài 2",
+                             f"cổ tay {so} Visible nằm trong mặt nạ diagonal {at.get('seat')}")
+                        break
+        for i, a in enumerate(day):
+            for b in day[i + 1:]:
+                giao = int((mn[a["id"]] & mn[b["id"]]).sum())
+                nho = min(int(mn[a["id"]].sum()), int(mn[b["id"]].sum()))
+                if nho and giao > 0.3 * nho:
+                    flag("oms", img, f"ann={a['id']};{b['id']}", "mat_na_trung", "cao", "Bài 2",
+                         f"giao {giao} px = {giao / nho:.0%} mặt nạ nhỏ hơn")
 
 def todo7_bai4_pose(L):
     """TODO-7 (Bài 4, pose 17 điểm, L = trái ảnh = số lẻ).
@@ -324,7 +372,32 @@ def todo7_bai4_pose(L):
     - dưới 6 điểm Visible mà scope khác UNCERTAIN_SCOPE (khi còn mốc đầu 1–5);
     - L/R theo ảnh: x(7) < x(6) và x(13) < x(12). KHÔNG kiểm cổ tay: khoanh tay là hợp lệ.
     """
-    pass
+    ten = L["ten_lop"]
+    thay = lambda r: r["x"] != "" and r["occluded"] == "0" and r["outside"] == "0"
+    for img, anns in L["anh"].items():
+        for p in anns:
+            if ten[p["category_id"]] != "person":
+                continue
+            vt = f"ann={p['id']}"
+            pts = L["pose"].get(p["id"])
+            if not pts:
+                flag("oms", img, vt, "thieu_pose", "cao", "Bài 4", "person không có skeleton")
+                continue
+            hai = [k for k, r in sorted(pts.items()) if r["occluded"] == "1" and r["outside"] == "1"]
+            if hai:
+                flag("oms", img, vt, "pose_occ_out", "cao", "Bài 4", f"điểm {hai} Occluded + Outside")
+            n_thay = sum(thay(r) for r in pts.values())
+            scope = {r["scope"] for r in pts.values()} - {""}
+            if n_thay < NGUONG_POSE_VISIBLE and any(k in pts and thay(pts[k]) for k in MOC_DAU) \
+                    and "UNCERTAIN_SCOPE" not in scope:
+                flag("oms", img, vt, "pose_thieu_scope", "tb", "Bài 4",
+                     f"{n_thay}/17 điểm Visible, scope={sorted(scope) or 'trống'}")
+            for r_, l_ in ((6, 7), (12, 13)):
+                if r_ in pts and l_ in pts and pts[r_]["x"] != "" and pts[l_]["x"] != "" \
+                        and float(pts[l_]["x"]) >= float(pts[r_]["x"]):
+                    flag("oms", img, vt, "pose_dao_lr", "cao", "Bài 4",
+                         f"x({l_})={pts[l_]['x']} >= x({r_})={pts[r_]['x']}: L phải ở bên trái ảnh")
+                    break
 
 # =====================================================================
 # TUỲ CHỌN (+)
