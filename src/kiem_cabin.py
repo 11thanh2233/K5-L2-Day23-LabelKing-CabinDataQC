@@ -427,7 +427,40 @@ def tuychon_danh_tinh_nang_cao(L):
 def tuychon_dms_mar_kich_ban(L):
     """(+) MAR (môi trong 42/46, 44/48) cao >= 10 frame mà mouth không phải yawn; số sự kiện
     theo kich_ban.csv (cột su_kien_ky_vong) khác số sự kiện đã gán -> cờ cấp clip (vi_tri trống)."""
-    pass
+    # Ngưỡng MAR 0,5 chọn theo dữ liệu: ngáp thật ~0,6–1,1; nói chuyện <= 0,3; ngậm miệng ~0,05.
+    for clip, frs in L["frames"].items():
+        m = [mar(diem_dung_duoc(L, clip, int(r["frame"]))) for r in frs]
+        cao = [v is not None and v >= 0.5 and r["mouth"] != "yawn" for r, v in zip(frs, m)]
+        for a, b in runs(cao):
+            if b - a + 1 >= 10:
+                nhan = Counter(frs[i]["mouth"] for i in range(a, b + 1))
+                flag("dms", clip, f"{a}-{b}", "mar_vs_nhan", "tb", "DMS×Bài 3",
+                     f"MAR >= 0,5 trong {b-a+1} frame nhưng mouth={dict(nhan)}")
+    kich_ban = {r["file"].rsplit(".", 1)[0]: r["scenario"] for r in L["manifest"]}
+    for clip in L["frames"]:
+        kb = L["kich_ban"].get(kich_ban.get(clip, ""))
+        if not kb:
+            continue
+        ky_vong = Counter({k: int(v) for k, v in (x.split("=") for x in kb["su_kien_ky_vong"].split(";") if "=" in x)})
+        # Đếm sau khi đã tính các lỗi có cờ riêng: bỏ sự kiện quá ngắn/lệch nhãn, gộp sự kiện chồng nhau,
+        # cộng đoạn nhãn frame thiếu sự kiện. Chỉ hỏi khi số lần vẫn lệch kịch bản.
+        frs = L["frames"][clip]
+        cot = {"eyes_closed": ("eye", "closed"), "yawn": ("mouth", "yawn"), "phone": ("gaze", "phone")}
+        da_gan = Counter()
+        for ten, (c, gt) in cot.items():
+            doan = [tuple(sorted((int(e["start"]), int(e["end"])))) for e in L["events"].get(clip, [])
+                    if e["event"] == ten]
+            doan = [(a, b) for a, b in doan if b - a + 1 >= SO_FRAME_TOI_THIEU[ten]
+                    and 2 * sum(r[c] == gt for r in frs[a:b + 1]) >= b - a + 1]   # bỏ sự kiện lệch nhãn
+            doan += [d for d in runs([r[c] == gt for r in frs]) if d[1] - d[0] + 1 >= SO_FRAME_TOI_THIEU[ten]]
+            cuoi = -1
+            for a, b in sorted(doan):
+                if a > cuoi:
+                    da_gan[ten] += 1
+                cuoi = max(cuoi, b)
+        if ky_vong != da_gan:
+            flag("dms", clip, "", "lech_kich_ban", "thap", "DMS",
+                 f"{kb['scenario']} kỳ vọng {dict(ky_vong) or '-'}, sự kiện + nhãn frame cho {dict(da_gan) or '-'}")
 
 def tuychon_oms_nang_cao(L):
     """(+) seat theo hông (trung điểm pose 12–13 nằm trong vùng ghế nào, so_do_ghe.json);
